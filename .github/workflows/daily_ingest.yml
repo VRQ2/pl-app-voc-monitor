@@ -1,0 +1,36 @@
+name: Daily Google Play Reviews Ingestion
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # codziennie o 6:00 UTC (7:00/8:00 czasu polskiego)
+  workflow_dispatch:    # pozwala uruchomić ręcznie z poziomu GitHuba
+
+permissions:
+  contents: write
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install google-play-scraper duckdb
+
+      - name: Run ingestion script
+        run: python src/ingest.py
+
+      - name: Commit updated Parquet file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/raw_reviews.parquet
+          git diff --staged --quiet || git commit -m "data: daily reviews ingest"
+          git push

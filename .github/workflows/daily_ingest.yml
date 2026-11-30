@@ -2,8 +2,8 @@ name: Daily Google Play Reviews Ingestion
 
 on:
   schedule:
-    - cron: 13 6 * * * # codziennie o 6:00 UTC (7:00/8:00 czasu polskiego)
-  workflow_dispatch:    # pozwala uruchomić ręcznie z poziomu GitHuba
+    - cron: "37 3 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
